@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Редагування запису #{{ booking_id }} - AquaShine{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <h1>Редагування запису #{{ booking_id }}</h1>
+        <p>Оновлення даних клієнта та статусу виконання у базі даних SQLite</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width:680px;">
+        <div class="form-card">
+            <form action="{{ url_for('edit_booking', booking_id=booking_id) }}" method="POST" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Клієнт (ПІБ)</label>
+                        <input type="text" name="client_name" value="{{ form_data.client_name }}">
+                        {% if errors.client_name %}<small class="field-error">{{ errors.client_name }}</small>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="text" name="phone" value="{{ form_data.phone }}">
+                        {% if errors.phone %}<small class="field-error">{{ errors.phone }}</small>{% endif %}
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Марка та модель авто</label>
+                        <input type="text" name="car_model" value="{{ form_data.car_model }}">
+                        {% if errors.car_model %}<small class="field-error">{{ errors.car_model }}</small>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label>Клас авто</label>
+                        <select name="car_type">
+                            {% for ct in ['Мале авто', 'Середнє авто', 'Велике авто'] %}
+                            <option value="{{ ct }}" {% if form_data.car_type == ct %}selected{% endif %}>{{ ct }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Послуга</label>
+                        <select name="service_id">
+                            {% for s in services %}
+                            <option value="{{ s.id }}" {% if form_data.service_id == (s.id|string) %}selected{% endif %}>{{ s.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Статус запису</label>
+                        <select name="status">
+                            {% for st in statuses %}
+                            <option value="{{ st }}" {% if form_data.status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Дата візиту</label>
+                        <input type="date" name="date" value="{{ form_data.date }}">
+                        {% if errors.date %}<small class="field-error">{{ errors.date }}</small>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label>Час</label>
+                        <input type="text" name="time" value="{{ form_data.time }}">
+                    </div>
+                </div>
+                <div style="display:flex;gap:12px;margin-top:16px;">
+                    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+                    <a href="{{ url_for('admin') }}" class="btn btn-outline">Назад до журналу</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

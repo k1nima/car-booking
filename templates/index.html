@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" id="hero">
+    <div class="container hero-inner">
+        <div class="hero-content">
+            <span class="hero-pill">Преміальний догляд у вашому місті</span>
+            <h1>Ваше авто варте найкращого догляду</h1>
+            <p>Бездоганний блиск та професійний детейлінг AquaShine. Екологічні засоби та сучасні технології повернуть вашому авто вигляд нового.</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('booking') }}" class="btn btn-primary btn-lg">Записатися онлайн</a>
+                <a href="#pricing" class="btn btn-glass btn-lg">Переглянути ціни</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include "includes/services.html" %}
+
+<section class="section section-soft" id="how-it-works">
+    <div class="container">
+        <div class="section-head">
+            <span class="badge">ЯК ЦЕ ПРАЦЮЄ</span>
+            <h2>Три прості кроки до чистого авто</h2>
+        </div>
+        <div class="cards-grid">
+            {% for item in how_it_works %}
+            <article class="service-card">
+                <span class="step-num">{{ item.step }}</span>
+                <h3>{{ item.title }}</h3>
+                <p class="card-desc">{{ item.text }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section" id="pricing">
+    <div class="container">
+        <div class="section-head">
+            <h2>Прості й прозорі ціни</h2>
+            <p>Без прихованих доплат. Оберіть розмір авто та потрібний пакет послуг</p>
+        </div>
+        <div class="table-wrap">
+            <table class="price-table">
+                <thead>
+                    <tr>
+                        <th>Тип авто</th>
+                        <th>Експрес-мийка</th>
+                        <th>Стандартна мийка</th>
+                        <th>Преміум-детейлінг</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in pricing_table %}
+                    <tr>
+                        <td>
+                            <strong>{{ row.car_type }}</strong>
+                            <small>{{ row.subtitle }}</small>
+                        </td>
+                        <td class="price-val">{{ row.express }} грн</td>
+                        <td class="price-val">{{ row.standard }} грн</td>
+                        <td class="price-val">{{ row.premium }} грн</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section section-soft" id="reviews">
+    <div class="container">
+        <div class="section-head">
+            <span class="badge">ВІДГУКИ КЛІЄНТІВ</span>
+            <h2>Нам довіряють автовласники Дніпра</h2>
+        </div>
+        <div class="cards-grid">
+            {% for review in reviews %}
+            <article class="service-card">
+                <p class="card-desc">«{{ review.text }}»</p>
+                <strong>{{ review.author }}</strong>
+                <small style="color:var(--muted);">{{ review.car }}</small>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

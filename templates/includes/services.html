@@ -1,0 +1,32 @@
+<section class="section" id="services">
+    <div class="container">
+        <div class="section-head">
+            <span class="badge">НАШІ ПОСЛУГИ</span>
+            <h2>Оберіть ідеальну мийку</h2>
+            <p>Прозорі пакети послуг для щоденної чистоти та глибокого відновлення кузова</p>
+        </div>
+        <div class="cards-grid">
+            {% for service in services %}
+            <article class="service-card {% if service.popular %}featured{% endif %}">
+                {% if service.popular %}
+                <span class="popular-tag">Найпопулярніший</span>
+                {% endif %}
+                <div class="card-top">
+                    <h3>{{ service.title }}</h3>
+                    <span class="duration">{{ service.duration }}</span>
+                </div>
+                <p class="card-desc">{{ service.description }}</p>
+                <div class="card-price">Від <strong>{{ service.price_from }} грн</strong></div>
+                <ul class="feature-list">
+                    {% for item in service.features %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('booking') }}" class="btn {% if service.popular %}btn-primary{% else %}btn-outline{% endif %} btn-block">
+                    Обрати пакет
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>

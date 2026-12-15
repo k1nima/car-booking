@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AquaShine - Онлайн-бронювання автомийки{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="{{ url_for('index') }}" class="logo">
+                <span class="logo-icon">A</span>
+                <span>AquaShine</span>
+            </a>
+            <button type="button" class="burger-btn" id="burgerBtn" aria-label="Відкрити меню">☰</button>
+            <nav class="nav-links" id="navLinks">
+                <a href="{{ url_for('index') }}#hero">Головна</a>
+                <a href="{{ url_for('index') }}#services">Послуги</a>
+                <a href="{{ url_for('index') }}#pricing">Ціни</a>
+                <a href="{{ url_for('index') }}#reviews">Відгуки</a>
+                <a href="{{ url_for('admin') }}">Панель записів</a>
+            </nav>
+            <div class="nav-actions">
+                {% if session.get('admin_user') %}
+                <span class="session-badge">Сесія: {{ session['admin_user'] }}</span>
+                <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-outline">Вийти</button>
+                </form>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline">Вхід</a>
+                {% endif %}
+                <a href="{{ url_for('booking') }}" class="btn btn-primary">Записатися</a>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="container flash-stack">
+            {% for category, message in messages %}
+            <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer" id="footer-subscribe">
+        <div class="container footer-grid">
+            <div>
+                <div class="logo footer-logo">
+                    <span class="logo-icon">A</span>
+                    <span>AquaShine</span>
+                </div>
+                <p class="footer-desc">Професійний догляд за автомобілем та зручне онлайн-бронювання без черг у м. Дніпро.</p>
+            </div>
+            <div>
+                <h4>Контакти</h4>
+                <ul class="footer-list">
+                    <li>м. Дніпро, просп. Дмитра Яворницького, 72</li>
+                    <li>+38 (066) 876-00-73</li>
+                    <li>info@aquashine.dp.ua</li>
+                    <li><a href="https://github.com/k1nima/kursovaya" target="_blank" rel="noopener" style="color:#93c5fd;">GitHub репозиторій</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Розсилка акцій та знижок</h4>
+                {% if session.get('subscribed_email') %}
+                <form class="footer-sub-active" action="{{ url_for('unsubscribe') }}" method="POST">
+                    <span>Активна підписка: <strong>{{ session['subscribed_email'] }}</strong></span>
+                    <button type="submit" class="btn btn-outline btn-sm">Відписатися</button>
+                </form>
+                {% else %}
+                <form class="footer-sub-form" action="{{ url_for('subscribe') }}" method="POST" novalidate>
+                    <input type="email" name="email" class="footer-input" placeholder="Введіть ваш email" required>
+                    <button type="submit" class="btn btn-primary">Підписатися</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <span>© 2026 AquaShine. Усі права захищено.</span>
+            <span>Курсовий проєкт - Василенко Максим (гр. ПР-24)</span>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
