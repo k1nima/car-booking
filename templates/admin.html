@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Панель керування - AquaShine{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container banner-flex">
+        <div>
+            <h1>Панель керування записами (Admin)</h1>
+            <p>Активна сесія: <strong>{{ session.get('admin_user') }}</strong></p>
+        </div>
+        <form action="{{ url_for('logout') }}" method="POST">
+            <button type="submit" class="btn btn-glass">Завершити сесію</button>
+        </form>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container admin-layout">
+        <div class="form-card">
+            <h3>Додати новий запис у журнал</h3>
+            <form action="{{ url_for('admin') }}" method="POST">
+                <div class="field">
+                    <label>Клієнт (ПІБ)</label>
+                    <input type="text" name="client_name" placeholder="Олександр Коваль" required>
+                </div>
+                <div class="field">
+                    <label>Телефон (+380...)</label>
+                    <input type="tel" name="phone" placeholder="+380671112233" required>
+                </div>
+                <div class="field">
+                    <label>Марка та модель авто</label>
+                    <input type="text" name="car_model" placeholder="Skoda Octavia" required>
+                </div>
+                <div class="field">
+                    <label>Клас авто</label>
+                    <select name="car_size">
+                        {% for car in car_sizes %}
+                        <option value="{{ car.name }}" {% if car.name == 'Середнє авто' %}selected{% endif %}>{{ car.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="two-col">
+                    <div class="field">
+                        <label>Послуга</label>
+                        <select name="service_name">
+                            {% for srv in services %}
+                            <option value="{{ srv.name }}">{{ srv.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Дата</label>
+                        <input type="date" name="visit_date" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Зберегти запис</button>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>КЛІЄНТ</th>
+                        <th>АВТО</th>
+                        <th>ПОСЛУГА / ЧАС</th>
+                        <th>СТАТУС</th>
+                        <th>ДІЯ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td>#{{ b.id }}</td>
+                        <td>
+                            <strong>{{ b.client_name }}</strong>
+                            <div class="sub-text">{{ b.phone }}</div>
+                        </td>
+                        <td>
+                            <strong>{{ b.car_model }}</strong>
+                            <div class="sub-text">{{ b.car_size }}</div>
+                        </td>
+                        <td>
+                            <strong>{{ b.service_name }}</strong> ({{ b.price }} грн)
+                            <div class="sub-text">{{ b.visit_date }} · {{ b.visit_time }}</div>
+                        </td>
+                        <td><span class="status-pill">{{ b.status }}</span></td>
+                        <td class="action-cell">
+                            <a href="{{ url_for('edit_booking', booking_id=b.id) }}" class="btn btn-outline btn-sm">Змінити</a>
+                            <form action="{{ url_for('delete_booking', booking_id=b.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: 40px;">
+        <div class="section-head" style="text-align: left; margin-bottom: 20px;">
+            <span class="section-kicker">КАТАЛОГ ПОСЛУГ</span>
+            <h2>Керування пакетами послуг та цінами</h2>
+            <p>Зміни цін, тривалості та опису миттєво відображаються на головній сторінці та в формі бронювання</p>
+        </div>
+
+        <div class="admin-layout">
+            <div class="form-card">
+                <h3>Додати нову послугу в каталог</h3>
+                <form action="{{ url_for('add_service') }}" method="POST">
+                    <div class="two-col">
+                        <div class="field">
+                            <label>Назва пакету</label>
+                            <input type="text" name="name" placeholder="Комплекс «Люкс»" required>
+                        </div>
+                        <div class="field">
+                            <label>Тривалість</label>
+                            <input type="text" name="duration" placeholder="1 год 20 хв" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Короткий опис</label>
+                        <input type="text" name="description" placeholder="Опис переваг пакету для клієнта" required>
+                    </div>
+                    <div class="three-col">
+                        <div class="field">
+                            <label>Мале авто (грн)</label>
+                            <input type="number" name="price_small" min="1" placeholder="500" required>
+                        </div>
+                        <div class="field">
+                            <label>Середнє (грн)</label>
+                            <input type="number" name="price_medium" min="1" placeholder="650" required>
+                        </div>
+                        <div class="field">
+                            <label>Велике (грн)</label>
+                            <input type="number" name="price_large" min="1" placeholder="800" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Перелік робіт (кожен пункт з нового рядка)</label>
+                        <textarea name="features" rows="3" placeholder="Безконтактне миття кузова&#10;Прибирання салону пилососом" required></textarea>
+                    </div>
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="is_popular" value="1">
+                        <span>Позначити бейджем «Найпопулярніший»</span>
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-block">Додати в каталог</button>
+                </form>
+            </div>
+
+            <div class="table-card">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ПАКЕТ ПОСЛУГ</th>
+                            <th>ТРИВАЛІСТЬ</th>
+                            <th>ЦІНИ (М / С / В)</th>
+                            <th>ДІЇ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for srv in services %}
+                        <tr>
+                            <td>
+                                <strong>{{ srv.name }}</strong>
+                                {% if srv.is_popular %}
+                                <span class="status-pill" style="margin-left:6px;">Хіт</span>
+                                {% endif %}
+                                <div class="sub-text">{{ srv.description }}</div>
+                            </td>
+                            <td>{{ srv.duration }}</td>
+                            <td>
+                                <strong>{{ srv.price_small }} / {{ srv.price_medium }} / {{ srv.price_large }} грн</strong>
+                                <div class="sub-text">{{ srv.features|length }} пунктів робіт</div>
+                            </td>
+                            <td class="action-cell">
+                                <a href="{{ url_for('edit_service', service_id=srv.id) }}" class="btn btn-primary btn-sm">Редагувати</a>
+                                <form action="{{ url_for('delete_service', service_id=srv.id) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: 40px;">
+        <div class="section-head" style="text-align: left; margin-bottom: 20px;">
+            <span class="section-kicker">МОДЕРАЦІЯ</span>
+            <h2>Відгуки клієнтів ({{ reviews|length }})</h2>
+            <p>Перегляд опублікованих відгуків із головної сторінки та видалення небажаних записів</p>
+        </div>
+
+        <div class="table-card">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>АВТОР / АВТО</th>
+                        <th>ОЦІНКА</th>
+                        <th>ТЕКСТ ВІДГУКУ</th>
+                        <th>ДАТА</th>
+                        <th>ДІЯ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rev in reviews %}
+                    <tr>
+                        <td>#{{ rev.id }}</td>
+                        <td>
+                            <strong>{{ rev.author_name }}</strong>
+                            {% if rev.car_model %}
+                            <div class="sub-text">{{ rev.car_model }}</div>
+                            {% endif %}
+                        </td>
+                        <td><span class="review-stars">{% for _ in range(rev.rating) %}★{% endfor %}</span> ({{ rev.rating }}/5)</td>
+                        <td>{{ rev.comment }}</td>
+                        <td>{{ rev.created_at[:10] if rev.created_at else '' }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_review', review_id=rev.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

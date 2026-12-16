@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" id="hero">
+    <div class="container">
+        <span class="hero-badge">Преміальний догляд у вашому місті</span>
+        <h1>Ваше авто варте<br>найкращого догляду</h1>
+        <p class="hero-sub">Бездоганний блиск та професійний детейлінг AquaShine. Екологічні засоби та сучасні технології повернуть вашому авто вигляд нового.</p>
+        <div class="hero-btns">
+            <a href="{{ url_for('booking') }}" class="btn btn-primary btn-lg">Записатися онлайн</a>
+            <a href="#pricing" class="btn btn-glass btn-lg">Переглянути ціни</a>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="services">
+    <div class="container">
+        <div class="section-head">
+            <span class="section-kicker">НАШІ ПОСЛУГИ</span>
+            <h2>Оберіть ідеальну мийку</h2>
+            <p>Прозорі пакети послуг для щоденної чистоти та глибокого відновлення кузова</p>
+        </div>
+        <div class="cards-grid">
+            {% for srv in services %}
+            <article class="service-card {% if srv.is_popular %}popular{% endif %}">
+                {% if srv.is_popular %}
+                <span class="popular-badge">Найпопулярніший</span>
+                {% endif %}
+                <div class="card-top">
+                    <h3>{{ srv.name }}</h3>
+                    <span class="duration-pill">{{ srv.duration }}</span>
+                </div>
+                <p class="card-desc">{{ srv.description }}</p>
+                <div class="card-price">Від <strong>{{ srv.price_small }} грн</strong></div>
+                <ul class="feature-list">
+                    {% for feat in srv.features %}
+                    <li>{{ feat }}</li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('booking', service=srv.name) }}" class="btn {% if srv.is_popular %}btn-primary{% else %}btn-outline{% endif %} btn-block">Обрати пакет</a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="pricing">
+    <div class="container">
+        <div class="section-head">
+            <h2>Прості й прозорі ціни</h2>
+            <p>Без прихованих доплат. Оберіть розмір авто та потрібний пакет послуг</p>
+        </div>
+        <div class="table-card">
+            <table class="price-table">
+                <thead>
+                    <tr>
+                        <th>ТИП АВТО</th>
+                        {% for srv in services %}
+                        <th>{{ srv.name|upper }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for car in car_sizes %}
+                    <tr>
+                        <td>
+                            <strong>{{ car.name }}</strong>
+                            <span class="car-hint">{{ car.hint }}</span>
+                        </td>
+                        {% for srv in services %}
+                        <td class="price-cell">{{ srv.prices[car.name] }} грн</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="reviews">
+    <div class="container">
+        <div class="section-head">
+            <span class="section-kicker">ВІДГУКИ КЛІЄНТІВ</span>
+            <h2>Враження наших автовласників</h2>
+            <p>Середня оцінка сервісу: <strong>★ {{ avg_rating }} / 5.0</strong> (усього відгуків: {{ reviews_count }})</p>
+        </div>
+
+        <div class="reviews-layout">
+            <div class="form-card">
+                <h3>Залишити відгук</h3>
+                <form action="{{ url_for('add_review') }}" method="POST">
+                    <div class="field">
+                        <label for="revAuthor">Ваше ім’я</label>
+                        <input type="text" id="revAuthor" name="author_name" placeholder="Наприклад: Андрій Мельник" required>
+                    </div>
+                    <div class="two-col">
+                        <div class="field">
+                            <label for="revCar">Автомобіль (необов’язково)</label>
+                            <input type="text" id="revCar" name="car_model" placeholder="Audi A4">
+                        </div>
+                        <div class="field">
+                            <label for="revRating">Оцінка</label>
+                            <select id="revRating" name="rating">
+                                <option value="5" selected>★★★★★ (5 — Відмінно)</option>
+                                <option value="4">★★★★☆ (4 — Добре)</option>
+                                <option value="3">★★★☆☆ (3 — Нормально)</option>
+                                <option value="2">★★☆☆☆ (2 — Посередньо)</option>
+                                <option value="1">★☆☆☆☆ (1 — Погано)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="revComment">Ваш коментар</label>
+                        <textarea id="revComment" name="comment" rows="4" placeholder="Поділіться враженнями від якості мийки та обслуговування..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Опублікувати відгук</button>
+                </form>
+            </div>
+
+            <div class="reviews-list">
+                {% for rev in reviews %}
+                <article class="review-card">
+                    <div class="review-head">
+                        <div>
+                            <strong>{{ rev.author_name }}</strong>
+                            {% if rev.car_model %}
+                            <span class="duration-pill" style="margin-left:8px;">{{ rev.car_model }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="review-stars" aria-label="Оцінка {{ rev.rating }} з 5">
+                            {% for _ in range(rev.rating) %}★{% endfor %}{% for _ in range(5 - rev.rating) %}☆{% endfor %}
+                        </div>
+                    </div>
+                    <p class="review-text">{{ rev.comment }}</p>
+                    <span class="sub-text">{{ rev.created_at[:10] if rev.created_at else '' }}</span>
+                </article>
+                {% else %}
+                <div class="form-card">
+                    <p class="card-desc" style="margin-bottom:0;">Поки що немає відгуків. Станьте першим, хто поділиться враженнями!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

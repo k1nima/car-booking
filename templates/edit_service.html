@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Редагування послуги «{{ service.name }}» - AquaShine{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <h1>Редагування пакету послуг</h1>
+        <p>Зміна назви, тривалості, цін за класами авто та переліку робіт</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width: 720px;">
+        <div class="form-card">
+            <form action="{{ url_for('edit_service', service_id=service.id) }}" method="POST">
+                <div class="two-col">
+                    <div class="field">
+                        <label for="srvName">Назва пакету послуг</label>
+                        <input type="text" id="srvName" name="name" value="{{ service.name }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="srvDuration">Тривалість виконання</label>
+                        <input type="text" id="srvDuration" name="duration" value="{{ service.duration }}" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="srvDesc">Опис пакету послуг</label>
+                    <textarea id="srvDesc" name="description" rows="2" required>{{ service.description }}</textarea>
+                </div>
+
+                <div class="three-col">
+                    <div class="field">
+                        <label for="priceSmall">Ціна: Мале авто (грн)</label>
+                        <input type="number" id="priceSmall" name="price_small" min="1" value="{{ service.price_small }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="priceMedium">Ціна: Середнє авто (грн)</label>
+                        <input type="number" id="priceMedium" name="price_medium" min="1" value="{{ service.price_medium }}" required>
+                    </div>
+                    <div class="field">
+                        <label for="priceLarge">Ціна: Велике авто (грн)</label>
+                        <input type="number" id="priceLarge" name="price_large" min="1" value="{{ service.price_large }}" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="srvFeatures">Перелік робіт у пакеті (кожен пункт з нового рядка)</label>
+                    <textarea id="srvFeatures" name="features" rows="5" required>{{ service.features_raw }}</textarea>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" name="is_popular" value="1" {% if service.is_popular %}checked{% endif %}>
+                    <span>Відображати бейдж «Найпопулярніший» на головній сторінці</span>
+                </label>
+
+                <div class="hero-btns" style="margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary">Зберегти зміни каталогу</button>
+                    <a href="{{ url_for('admin') }}" class="btn btn-outline">Повернутися в панель</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

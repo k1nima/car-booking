@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Редагування запису #{{ booking.id }} - AquaShine{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <h1>Редагування запису #{{ booking.id }}</h1>
+        <p>Оновлення даних клієнта, послуги або статусу виконання</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width: 680px;">
+        <div class="form-card">
+            <form action="{{ url_for('edit_booking', booking_id=booking.id) }}" method="POST">
+                <div class="two-col">
+                    <div class="field">
+                        <label>Клієнт (ПІБ)</label>
+                        <input type="text" name="client_name" value="{{ booking.client_name }}" required>
+                    </div>
+                    <div class="field">
+                        <label>Номер телефону</label>
+                        <input type="tel" name="phone" value="{{ booking.phone }}" required>
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div class="field">
+                        <label>Клас авто</label>
+                        <select name="car_size">
+                            {% for car in car_sizes %}
+                            <option value="{{ car.name }}" {% if car.name == booking.car_size %}selected{% endif %}>{{ car.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Марка та модель</label>
+                        <input type="text" name="car_model" value="{{ booking.car_model }}" required>
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div class="field">
+                        <label>Послуга</label>
+                        <select name="service_name">
+                            {% for srv in services %}
+                            <option value="{{ srv.name }}" {% if srv.name == booking.service_name %}selected{% endif %}>{{ srv.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Статус заявки</label>
+                        <select name="status">
+                            {% for st in ['Новий', 'Підтверджено', 'Очікує', 'Виконано'] %}
+                            <option value="{{ st }}" {% if st == booking.status %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div class="field">
+                        <label>Дата візиту</label>
+                        <input type="date" name="visit_date" value="{{ booking.visit_date }}" required>
+                    </div>
+                    <div class="field">
+                        <label>Час візиту</label>
+                        <select name="visit_time">
+                            {% for t in times %}
+                            <option value="{{ t }}" {% if t == booking.visit_time %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="hero-btns" style="margin-top: 16px;">
+                    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+                    <a href="{{ url_for('admin') }}" class="btn btn-outline">Скасувати</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

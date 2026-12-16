@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Вхід для адміністратора - AquaShine{% endblock %}
+
+{% block content %}
+<section class="section login-section">
+    <div class="container">
+        <div class="login-card">
+            <span class="logo-icon login-logo">A</span>
+            <h2>Вхід для адміністратора</h2>
+            <p class="login-hint">Тестовий доступ: <strong>admin</strong> / <strong>aquashine2026</strong></p>
+            <form action="{{ url_for('login') }}" method="POST">
+                <div class="field">
+                    <label for="username">Логін</label>
+                    <input type="text" id="username" name="username" value="admin" required>
+                </div>
+                <div class="field">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Увійти в систему</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
